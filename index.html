@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Victoria Regia — Corporate Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --emerald: #1a4a3a;
+    --emerald-mid: #2d6b55;
+    --emerald-light: #3d8a6e;
+    --emerald-glow: rgba(45,107,85,0.15);
+    --gold: #c9a84c;
+    --gold-light: #e2c97e;
+    --gold-dim: rgba(201,168,76,0.2);
+    --cream: #f5f0e8;
+    --cream-dark: #e8e0d0;
+    --ink: #0d1f18;
+    --ink-mid: #1a3028;
+    --ink-light: rgba(13,31,24,0.6);
+    --bg: #0a1810;
+    --bg-card: rgba(20,40,30,0.85);
+    --border: rgba(201,168,76,0.25);
+    --border-hover: rgba(201,168,76,0.6);
+  }
+
+  html, body {
+    height: 100%;
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--cream);
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE TEXTURE ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0; opacity: 0.4;
+  }
+
+  /* ── BACKGROUND ORBS ── */
+  .bg-orb {
+    position: fixed; border-radius: 50%;
+    pointer-events: none; z-index: 0;
+    filter: blur(80px);
+  }
+  .orb-1 { width: 500px; height: 500px; top: -100px; left: -100px; background: radial-gradient(circle, rgba(45,107,85,0.3) 0%, transparent 70%); }
+  .orb-2 { width: 400px; height: 400px; bottom: -80px; right: -80px; background: radial-gradient(circle, rgba(201,168,76,0.12) 0%, transparent 70%); }
+  .orb-3 { width: 300px; height: 300px; top: 50%; left: 50%; transform: translate(-50%,-50%); background: radial-gradient(circle, rgba(45,107,85,0.08) 0%, transparent 70%); }
+
+  /* ── SCREENS ── */
+  .screen { position: relative; z-index: 1; }
+
+
+
+  /* ══════════════════════════════
+     DASHBOARD SCREEN
+  ══════════════════════════════ */
+  #dashboard-screen {
+    min-height: 100vh;
+    flex-direction: column;
+    animation: fadeIn 0.8s ease;
+  }
+
+  /* HEADER */
+  .hub-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.5rem 3rem;
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(10px);
+    background: rgba(10,24,16,0.8);
+    position: sticky; top: 0; z-index: 10;
+  }
+
+  .hub-brand {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .brand-mark {
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--gold);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; color: var(--gold);
+  }
+
+  .brand-name {
+    font-family: 'Cinzel', serif;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    color: var(--cream);
+  }
+
+  .brand-tag {
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    opacity: 0.7;
+  }
+
+  .hub-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .nav-badge {
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold);
+    background: var(--gold-dim);
+    border: 1px solid rgba(201,168,76,0.3);
+    padding: 0.25rem 0.75rem;
+    border-radius: 100px;
+  }
+
+  .logout-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: rgba(245,240,232,0.5);
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.4rem 1rem;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-left: 1rem;
+  }
+  .logout-btn:hover { border-color: var(--border-hover); color: var(--cream); }
+
+  /* HERO */
+  .hub-hero {
+    padding: 4rem 3rem 2rem;
+    text-align: center;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  .hub-eyebrow {
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1rem;
+    opacity: 0.8;
+  }
+
+  .hub-headline {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 700;
+    color: var(--cream);
+    letter-spacing: 0.08em;
+    line-height: 1.2;
+    margin-bottom: 0.75rem;
+  }
+
+  .hub-headline span { color: var(--gold-light); }
+
+  .hub-subline {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1.1rem;
+    color: rgba(245,240,232,0.55);
+    letter-spacing: 0.03em;
+  }
+
+  .hub-rule {
+    width: 80px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 1.5rem auto;
+  }
+
+  /* SECTIONS */
+  .hub-body {
+    padding: 1rem 3rem 4rem;
+    max-width: 1100px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .section-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    opacity: 0.7;
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* PORTAL GRID */
+  .portal-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 3rem;
+  }
+
+  .portal-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2rem;
+    cursor: pointer;
+    transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(10px);
+    text-decoration: none;
+    display: block;
+  }
+
+  .portal-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold-light), transparent);
+    transform: scaleX(0);
+    transition: transform 0.4s;
+  }
+
+  .portal-card:hover::before { transform: scaleX(1); }
+
+  .portal-card::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at 70% 70%, rgba(45,107,85,0.15), transparent 60%);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+
+  .portal-card:hover::after { opacity: 1; }
+  .portal-card:hover {
+    border-color: var(--border-hover);
+    transform: translateY(-4px);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.4);
+  }
+
+  .card-icon {
+    width: 44px; height: 44px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+    margin-bottom: 1.25rem;
+    transition: border-color 0.3s;
+    position: relative; z-index: 1;
+  }
+
+  .portal-card:hover .card-icon { border-color: var(--gold); }
+
+  .card-category {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    opacity: 0.8;
+    margin-bottom: 0.5rem;
+    position: relative; z-index: 1;
+  }
+
+  .card-title {
+    font-family: 'Cinzel', serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--cream);
+    letter-spacing: 0.08em;
+    margin-bottom: 0.75rem;
+    position: relative; z-index: 1;
+  }
+
+  .card-desc {
+    font-size: 0.82rem;
+    color: rgba(245,240,232,0.5);
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+    position: relative; z-index: 1;
+  }
+
+  /* FILE ITEMS */
+  .file-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    position: relative; z-index: 1;
+  }
+
+  .file-item {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.55rem 0.75rem;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(201,168,76,0.1);
+    border-radius: 2px;
+    text-decoration: none;
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+
+  .file-item:hover {
+    background: rgba(201,168,76,0.08);
+    border-color: rgba(201,168,76,0.3);
+  }
+
+  .file-dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--gold);
+    opacity: 0.6;
+    flex-shrink: 0;
+  }
+
+  .file-name {
+    font-size: 0.78rem;
+    color: rgba(245,240,232,0.65);
+    flex: 1;
+    letter-spacing: 0.02em;
+  }
+
+  .file-tag {
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.15rem 0.5rem;
+    border-radius: 100px;
+  }
+
+  .tag-pdf { color: #f09090; background: rgba(240,144,144,0.1); border: 1px solid rgba(240,144,144,0.2); }
+  .tag-fig { color: #90c0f0; background: rgba(144,192,240,0.1); border: 1px solid rgba(144,192,240,0.2); }
+  .tag-doc { color: #90d0a0; background: rgba(144,208,160,0.1); border: 1px solid rgba(144,208,160,0.2); }
+  .tag-restricted { color: var(--gold); background: var(--gold-dim); border: 1px solid rgba(201,168,76,0.2); }
+
+  .file-arrow {
+    font-size: 0.7rem;
+    color: rgba(245,240,232,0.25);
+    transition: color 0.2s;
+  }
+  .file-item:hover .file-arrow { color: var(--gold); }
+
+  /* STATUS BAR */
+  .hub-status {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+    padding: 1.5rem;
+    border-top: 1px solid var(--border);
+    margin-top: 2rem;
+  }
+
+  .status-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(245,240,232,0.35);
+  }
+
+  .status-dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--emerald-light);
+    box-shadow: 0 0 6px var(--emerald-light);
+    animation: pulse 2s infinite;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes rotateSlow {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 2rem; left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(20,40,30,0.95);
+    border: 1px solid var(--border-hover);
+    color: var(--cream);
+    font-size: 0.78rem;
+    letter-spacing: 0.05em;
+    padding: 0.75rem 1.5rem;
+    border-radius: 2px;
+    opacity: 0;
+    transition: all 0.3s;
+    z-index: 100;
+    pointer-events: none;
+    backdrop-filter: blur(10px);
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 700px) {
+    .hub-header { padding: 1.25rem 1.5rem; }
+    .hub-hero { padding: 2.5rem 1.5rem 1.5rem; }
+    .hub-body { padding: 1rem 1.5rem 3rem; }
+    .portal-grid { grid-template-columns: 1fr; }
+    .hub-status { flex-wrap: wrap; gap: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-orb orb-1"></div>
+<div class="bg-orb orb-2"></div>
+<div class="bg-orb orb-3"></div>
+
+<!-- ══ DASHBOARD ══ -->
+<div id="dashboard-screen" class="screen active">
+
+  <header class="hub-header">
+    <div class="hub-brand">
+      <div class="brand-mark">✦</div>
+      <div>
+        <div class="brand-name">Victoria Regia</div>
+        <div class="brand-tag">Corporate Hub</div>
+      </div>
+    </div>
+    <div class="hub-nav">
+      <span class="nav-badge">✦ Acceso Autorizado</span>
+      <button class="logout-btn" onclick="doLogout()">Salir</button>
+    </div>
+  </header>
+
+  <div class="hub-hero">
+    <div class="hub-eyebrow">Single Source of Truth</div>
+    <div class="hub-headline">Brand & Product<br><span>Operations</span></div>
+    <div class="hub-subline">Todos los activos del proyecto, centralizados.</div>
+    <div class="hub-rule"></div>
+  </div>
+
+  <div class="hub-body">
+
+    <!-- DISEÑADORES -->
+    <div class="section-label">Portal de Diseño</div>
+    <div class="portal-grid">
+
+      <div class="portal-card" onclick="showToast('Abriendo Manual de Marca…')">
+        <div class="card-icon">📐</div>
+        <div class="card-category">Brand Identity</div>
+        <div class="card-title">Manual de Marca</div>
+        <div class="card-desc">Lineamientos de identidad visual, tipografía, paleta cromática y uso de logotipo.</div>
+        <div class="file-list">
+          <div class="file-item">
+            <div class="file-dot"></div>
+            <span class="file-name">Manual de Marca VR</span>
+            <span class="file-tag tag-pdf">PDF</span>
+            <span class="file-arrow">→</span>
+          </div>
+          <div class="file-item">
+            <div class="file-dot"></div>
+            <span class="file-name">Brand Guidelines v2</span>
+            <span class="file-tag tag-restricted">Restringido</span>
+            <span class="file-arrow">→</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="portal-card" onclick="showToast('Abriendo Design System…')">
+        <div class="card-icon">🎨</div>
+        <div class="card-category">Design System</div>
+        <div class="card-title">Sistema de Diseño</div>
+        <div class="card-desc">Componentes, tokens de diseño, variantes y librería de estilos en Figma.</div>
+        <div class="file-list">
+          <div class="file-item">
+            <div class="file-dot"></div>
+            <span class="file-name">Design System — Figma</span>
+            <span class="file-tag tag-fig">Figma</span>
+            <span class="file-arrow">→</span>
+          </div>
+          <div class="file-item">
+            <div class="file-dot"></div>
+            <span class="file-name">Componentes UI</span>
+            <span class="file-tag tag-fig">Figma</span>
+            <span class="file-arrow">→</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="portal-card" onclick="showToast('Abriendo Prototipo Web…')">
+        <div class="card-icon">🌐</div>
+        <div class="card-category">Web & UX</div>
+        <div class="card-title">Página Web & UX</div>
+        <div class="card-desc">Prototipo interactivo, wireframes, flujos de usuario e investigación de experiencia.</div>
+        <div class="file-list">
+          <div class="file-item">
+            <div class="file-dot"></div>
+            <span class="file-name">Web Prototype</span>
+            <span class="file-tag tag-fig">Figma</span>
+            <span class="file-arrow">→</span>
+          </div>
+          <div class="file-item">
+            <div class="file-dot"></div>
+            <span class="file-name">UX Research — Confidencial</span>
+            <span class="file-tag tag-restricted">Restringido</span>
+            <span class="file-arrow">→</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- SOCIOS -->
+    <div class="section-label">Portal de Socios</div>
+    <div class="portal-grid">
+
+      <div class="portal-card" onclick="showToast('Abriendo Propuesta de Valor…')">
+        <div class="card-icon">💼</div>
+        <div class="card-category">Business</div>
+        <div class="card-title">Propuesta de Valor</div>
+        <div class="card-desc">Propuesta estratégica, modelo de negocio y diferenciadores del proyecto Victoria Regia.</div>
+        <div class="file-list">
+          <div class="file-item">
+            <div class="file-dot"></div>
+            <span class="file-name">Propuesta de Valor VR</span>
+            <span class="file-tag tag-pdf">PDF</span>
+            <span class="file-arrow">→</span>
+          </div>
+          <div class="file-item">
+            <div class="file-dot"></div>
+            <span class="file-name">Deck Ejecutivo</span>
+            <span class="file-tag tag-restricted">Restringido</span>
+            <span class="file-arrow">→</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="portal-card" onclick="showToast('Abriendo Documentos Corporativos…')">
+        <div class="card-icon">📋</div>
+        <div class="card-category">Corporativo</div>
+        <div class="card-title">Documentos Corporativos</div>
+        <div class="card-desc">Acuerdos, términos, estructura legal y documentación oficial del proyecto.</div>
+        <div class="file-list">
+          <div class="file-item">
+            <div class="file-dot"></div>
+            <span class="file-name">Acuerdo de Socios</span>
+            <span class="file-tag tag-restricted">Restringido</span>
+            <span class="file-arrow">→</span>
+          </div>
+          <div class="file-item">
+            <div class="file-dot"></div>
+            <span class="file-name">Estructura del Proyecto</span>
+            <span class="file-tag tag-doc">DOC</span>
+            <span class="file-arrow">→</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="portal-card" onclick="showToast('Abriendo Ventas & Estrategia…')">
+        <div class="card-icon">📈</div>
+        <div class="card-category">Ventas</div>
+        <div class="card-title">Ventas & Estrategia</div>
+        <div class="card-desc">Materiales de ventas, estrategia de mercado, análisis de competencia y metas.</div>
+        <div class="file-list">
+          <div class="file-item">
+            <div class="file-dot"></div>
+            <span class="file-name">Estrategia de Mercado</span>
+            <span class="file-tag tag-pdf">PDF</span>
+            <span class="file-arrow">→</span>
+          </div>
+          <div class="file-item">
+            <div class="file-dot"></div>
+            <span class="file-name">Sales Playbook</span>
+            <span class="file-tag tag-restricted">Restringido</span>
+            <span class="file-arrow">→</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="hub-status">
+    <div class="status-item"><div class="status-dot"></div>Sistema Operativo</div>
+    <div class="status-item">6 secciones activas</div>
+    <div class="status-item">Archivos vinculados a Google Drive</div>
+    <div class="status-item">Victoria Regia © 2025</div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+</script>
+</body>
+</html>
